@@ -6,7 +6,6 @@ import {
     TextInput,
     ScrollView,
     TouchableOpacity,
-    Modal,
 } from 'react-native';
 /* IMPORTAR ICONES */
 // Biblioteca de icones usada para melhorar a comunicacao visual dos botoes e cards.
@@ -35,33 +34,32 @@ import {
     Hammer,
     Ellipsis,
 } from 'lucide-react-native';
+// IMPORT API
+import api from '../../services/api';
 
 
 export default function HomeScreen({ navigation }: any) {
 
-   
+
     const [user, setUser] = useState<any>(null);
-   
+
     const [userName, setUserName] = useState('');
-   
-    const [menuVisible, setMenuVisible] = useState(false);
-   
+
     const [searchText, setSearchText] = useState('');
 
-   
-    const [userData, setUserData] = useState<any>(null);
+    const [isProvider, setIsProvider] = useState<boolean | null>(null);
 
 
     // Funcao assincrona usada para buscar/salvar dados ou executar uma acao do usuario.
     const handleProfile = async () => {
+        const storedUser = await AsyncStorage.getItem('@user');
 
-        const user = await AsyncStorage.getItem('@user');
-
-        if (user) {
-            // Abre outra tela do aplicativo, podendo enviar parametros para ela.
+        if (storedUser) {
             navigation.navigate('Profile', {
-                user: JSON.parse(user),
+                user: JSON.parse(storedUser),
             });
+        } else {
+            navigation.navigate('Login' as never);
         }
     };
 
@@ -78,30 +76,27 @@ export default function HomeScreen({ navigation }: any) {
 
     // Funcao assincrona usada para buscar/salvar dados ou executar uma acao do usuario.
     const loadUser = async () => {
-
         const userData = await AsyncStorage.getItem('@user');
 
-
-
         if (userData) {
-
             const user = JSON.parse(userData);
 
             setUser(user);
             setUserName(user.name);
 
+            try {
+                await api.get(`/providers/user/${user.id}`);
+                setIsProvider(true);
+            } catch {
+                setIsProvider(false);
+            }
+        } else {
+            setUser(null);
+            setUserName('');
+            setIsProvider(null);
         }
-
     };
-    // Funcao assincrona usada para buscar/salvar dados ou executar uma acao do usuario.
-    const handleLogout = async () => {
 
-        await AsyncStorage.removeItem('@user');
-
-        // Abre outra tela do aplicativo, podendo enviar parametros para ela.
-        navigation.navigate('Login' as never);
-
-    };
 
     const handleSearchProviders = () => {
         const search = searchText.trim();
@@ -144,8 +139,8 @@ export default function HomeScreen({ navigation }: any) {
             icon: Ellipsis,
         },
     ];
-
-    const isAdmin = Boolean(user?.admin);
+    const firstName = userName.split(' ')[0];
+    const showProviderBanner = !user || isProvider === false;
 
     return (
 
@@ -157,25 +152,33 @@ export default function HomeScreen({ navigation }: any) {
                     style={styles.logo} />
 
                 <View style={styles.headerRight}>
-                    <TouchableOpacity
-                        onPress={handleProfile}
-                    >
-                        <Feather
-                            name="user"
-                            size={22}
-                            color="#000"
-                        />
-                    </TouchableOpacity>
+                    {user ? (
+                        <TouchableOpacity
+                            style={styles.profileButton}
+                            onPress={handleProfile}
+                        >
+                            <Feather name="user" size={20} color="#000" />
+                            <Text style={styles.profileButtonText} numberOfLines={1}>
+                                {firstName}
+                            </Text>
+                        </TouchableOpacity>
+                    ) : (
+                        <>
+                            <TouchableOpacity
+                                style={styles.loginButton}
+                                onPress={() => navigation.navigate('Login' as never)}
+                            >
+                                <Text style={styles.loginButtonText}>Entrar</Text>
+                            </TouchableOpacity>
 
-                    <TouchableOpacity
-                        onPress={() => setMenuVisible(true)}
-                    >
-                        <Feather
-                            name="menu"
-                            size={32}
-                            color="#000"
-                        />
-                    </TouchableOpacity>
+                            <TouchableOpacity
+                                style={styles.registerButton}
+                                onPress={() => navigation.navigate('Register' as never)}
+                            >
+                                <Text style={styles.registerButtonText}>Cadastrar</Text>
+                            </TouchableOpacity>
+                        </>
+                    )}
                 </View>
             </View>
             <Text style={styles.greeting}>
@@ -192,6 +195,34 @@ export default function HomeScreen({ navigation }: any) {
             <Text style={styles.description}>
                 Encontre profissionais e contrate serviços por tudo que precisar
             </Text>
+            {/* CHAMADO PARA PROFISSIONAIS */}
+            {showProviderBanner && (
+                <TouchableOpacity
+                    style={styles.providerBanner}
+                    onPress={() =>
+                        user
+                            ? navigation.navigate('Provider')
+                            : navigation.navigate('Register' as never)
+                    }
+                >
+                    <View style={styles.providerBannerIcon}>
+                        <Feather name="briefcase" size={22} color="#fff" />
+                    </View>
+
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.providerBannerTitle}>
+                            Quer oferecer seus serviços?
+                        </Text>
+                        <Text style={styles.providerBannerText}>
+                            {user
+                                ? 'Torne-se um profissional'
+                                : 'Cadastre-se como profissional'}
+                        </Text>
+                    </View>
+
+                    <Feather name="chevron-right" size={22} color="#F58634" />
+                </TouchableOpacity>
+            )}
 
             {/* PESQUISA */}
             <View style={styles.searchContainer}>
@@ -256,136 +287,6 @@ export default function HomeScreen({ navigation }: any) {
                     );
                 })}
             </View>
-            <Modal
-                visible={menuVisible}
-                animationType="slide"
-                transparent={true}
-            >
-
-                <View style={styles.modalOverlay}>
-
-                    <View style={styles.menuContainer}>
-
-                        <TouchableOpacity
-                            style={styles.closeButton}
-                            onPress={() => setMenuVisible(false)}
-                        >
-
-                            <Feather
-                                name="x"
-                                size={28}
-                                color="#000"
-                            />
-
-                        </TouchableOpacity>
-
-                        <Text style={styles.menuTitle}>
-                            Menu
-                        </Text>
-
-                        {
-                            user ? (
-
-                                <>
-
-                                    {isAdmin && (
-                                        <TouchableOpacity
-                                            style={styles.menuItem}
-                                            onPress={() => {
-                                                setMenuVisible(false);
-                                                // Abre outra tela do aplicativo, podendo enviar parametros para ela.
-                                                navigation.navigate('AdminDashboard' as never);
-                                            }}
-                                        >
-
-                                            <Feather
-                                                name="settings"
-                                                size={22}
-                                                color="#000"
-                                            />
-
-                                            <Text style={styles.menuText}>
-                                                Admin
-                                            </Text>
-
-                                        </TouchableOpacity>
-                                    )}
-
-                                    <TouchableOpacity
-                                        style={styles.menuItem}
-                                        onPress={handleLogout}
-                                    >
-
-                                        <Feather
-                                            name="log-out"
-                                            size={22}
-                                            color="red"
-                                        />
-
-                                        <Text style={styles.logoutText}>
-                                            Logout
-                                        </Text>
-
-                                    </TouchableOpacity>
-
-                                </>
-
-                            ) : (
-
-                                <>
-
-                                    <TouchableOpacity
-                                        style={styles.menuItem}
-                                        onPress={() => {
-                                            setMenuVisible(false);
-                                            // Abre outra tela do aplicativo, podendo enviar parametros para ela.
-                                            navigation.navigate('Login' as never);
-                                        }}
-                                    >
-
-                                        <Feather
-                                            name="log-in"
-                                            size={22}
-                                            color="#000"
-                                        />
-
-                                        <Text style={styles.menuText}>
-                                            Entrar
-                                        </Text>
-
-                                    </TouchableOpacity>
-
-                                    <TouchableOpacity
-                                        style={styles.menuItem}
-                                        onPress={() => {
-                                            setMenuVisible(false);
-                                            // Abre outra tela do aplicativo, podendo enviar parametros para ela.
-                                            navigation.navigate('Register' as never);
-                                        }}
-                                    >
-
-                                        <Feather
-                                            name="user-plus"
-                                            size={22}
-                                            color="#000"
-                                        />
-
-                                        <Text style={styles.menuText}>
-                                            Cadastrar
-                                        </Text>
-
-                                    </TouchableOpacity>
-
-                                </>
-
-                            )
-                        }
-
-                    </View>
-
-                </View>
-
-            </Modal>
         </ScrollView>
 
     );

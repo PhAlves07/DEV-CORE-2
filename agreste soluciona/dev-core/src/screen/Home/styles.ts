@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 18,
+    gap: 10,
   },
 
   /* TITULO */
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   /* TEXTO */
 
   description: {
-    marginTop: 50,
+    marginTop: 12,
 
     fontSize: 16,
     lineHeight: 24,
@@ -189,50 +189,92 @@ const styles = StyleSheet.create({
   },
 
 
-   /* MENU HAMBURGUER */
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
+  /* BOTÕES DO CABEÇALHO */
+
+  loginButton: {
+    height: 34,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: '#F58634',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
-  menuContainer: {
-    width: '75%',
-    height: '100%',
-    backgroundColor: '#fff',
-    padding: 25,
-    borderTopLeftRadius: 25,
-    borderBottomLeftRadius: 25,
+  loginButtonText: {
+    color: '#F58634',
+    fontSize: 14,
+    fontWeight: '600',
   },
 
-  closeButton: {
-    alignSelf: 'flex-end',
+  registerButton: {
+    height: 34,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    backgroundColor: '#F58634',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
-  menuTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginTop: 10,
-    marginBottom: 30,
+  registerButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '600',
   },
 
-  menuItem: {
+  profileButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 25,
+    gap: 6,
+    maxWidth: 130,
   },
 
-  menuText: {
-    fontSize: 18,
-    marginLeft: 12,
+  profileButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#000',
   },
 
-  logoutText: {
-    fontSize: 18,
-    marginLeft: 12,
-    color: 'red',
+  /* CARTÃO PARA PROFISSIONAIS */
+
+  providerBanner: {
+    marginTop: 20,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 4,
+    elevation: 2,
   },
+
+  providerBannerIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: '#F58634',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  providerBannerTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#111',
+  },
+
+  providerBannerText: {
+    fontSize: 13,
+    color: '#666',
+    marginTop: 2,
+  },
+
+
 });
 
 

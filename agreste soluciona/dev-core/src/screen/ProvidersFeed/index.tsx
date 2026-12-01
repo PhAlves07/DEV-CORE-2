@@ -68,6 +68,8 @@ export default function ProvidersFeed({
   const [providers, setProviders] = useState<Provider[]>([]);
  
   const [loading, setLoading] = useState(true);
+
+  const [loadError, setLoadError] = useState(false);
  
   const [name, setName] = useState(initialSearch);
  
@@ -98,6 +100,7 @@ export default function ProvidersFeed({
   const loadProviders = async () => {
     try {
       setLoading(true);
+      setLoadError(false);
 
       
       const response = await api.get(
@@ -116,6 +119,8 @@ export default function ProvidersFeed({
     } catch (error) {
 
       console.log(error);
+      setProviders([]);
+      setLoadError(true);
 
     } finally {
 
@@ -235,7 +240,9 @@ export default function ProvidersFeed({
             }}
           >
             <Text>
-              Nenhum prestador disponível.
+              {loadError
+                ? 'Nao foi possivel carregar prestadores. Tente novamente.'
+                : 'Nenhum prestador disponível.'}
             </Text>
           </View>
         }

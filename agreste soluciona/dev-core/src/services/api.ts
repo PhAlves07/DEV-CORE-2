@@ -1,7 +1,7 @@
 // Import traz dependencias usadas por este arquivo.
 import axios from 'axios';
 
-export const API_BASE_URL = 'http://192.168.0.5:8080';
+export const API_BASE_URL = 'http://192.168.0.6:8080';
 
 const api = axios.create({
   baseURL: API_BASE_URL,

@@ -40,38 +40,38 @@ import { useNavigation } from '@react-navigation/native';
 export default function RegisterScreen() {
 
     const navigation = useNavigation();
-   
+
     const [name, setName] = useState('');
-   
+
     const [email, setEmail] = useState('');
-   
+
     const [phone, setPhone] = useState('');
-   
+
     const [password, setPassword] = useState('');
-   
+
     const [confirmPassword, setConfirmPassword] = useState('');
-   
+
     const [nameError, setNameError] = useState('');
-   
+
     const [emailError, setEmailError] = useState('');
-   
+
     const [phoneError, setPhoneError] = useState('');
-   
+
     const [passwordError, setPasswordError] = useState('');
-   
+
     const [confirmPasswordError, setConfirmPasswordError] = useState('');
-   
+
     const [loading, setLoading] = useState(false);
-   
+
     const [feedback, setFeedback] = useState<{
         type: FeedbackType;
         message: string;
     } | null>(null);
 
 
-   
+
     const [showPassword, setShowPassword] = useState(false);
-   
+
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
 
@@ -112,7 +112,7 @@ export default function RegisterScreen() {
         try {
             setLoading(true);
 
-            
+
             await api.post(
                 '/users/register',
                 {
@@ -122,11 +122,12 @@ export default function RegisterScreen() {
                     password,
                 }
             );
-
             setFeedback({
                 type: 'success',
-                message: 'Conta criada com sucesso. Voce ja pode fazer login.',
+                message: 'Conta criada com sucesso! Redirecionando para o login...',
             });
+
+            setTimeout(() => navigation.navigate('Login' as never), 1200);
 
         } catch (error: any) {
             setFeedback({
@@ -138,7 +139,7 @@ export default function RegisterScreen() {
         }
 
     };
-    
+
     function formatPhone(value: string) {
 
         /* REMOVE TUDO QUE NÃO FOR NÚMERO */
@@ -183,7 +184,7 @@ export default function RegisterScreen() {
                         // Abre outra tela do aplicativo, podendo enviar parametros para ela.
                         onPress={() => navigation.navigate('Home' as never)}
                         style={[
-                             styles.buttonBack
+                            styles.buttonBack
                         ]}
                     >
                         <Ionicons
@@ -361,9 +362,9 @@ export default function RegisterScreen() {
                                 color="#FFF"
                             />
                         ) : (
-                                <Text style={styles.buttonText}>
-                                    Criar conta
-                                </Text>
+                            <Text style={styles.buttonText}>
+                                Criar conta
+                            </Text>
                         )}
                     </TouchableOpacity>
                 </ScrollView>

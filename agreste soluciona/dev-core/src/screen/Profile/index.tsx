@@ -8,6 +8,7 @@ import {
   Alert,
   ScrollView,
 } from 'react-native';
+
 // AsyncStorage guarda dados simples no aparelho, como o usuario logado.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // Safe Area evita que conteudo fique escondido por notch, status bar ou bordas do aparelho.
@@ -22,6 +23,8 @@ import {
   ChevronRight,
   ClipboardList,
   LayoutDashboard,
+  LogOut,
+  Settings,
 } from 'lucide-react-native';
 
 // Servico HTTP centralizado usado para conversar com o backend.
@@ -35,6 +38,7 @@ interface LoggedUser {
   name: string;
   email: string;
   phone: string;
+  admin?: boolean;
 }
 
 
@@ -46,13 +50,13 @@ interface ProviderDetails {
 export default function ProfileScreen({ navigation, route }: any) {
   const insets = useSafeAreaInsets();
 
- 
+
   const [user, setUser] = useState<LoggedUser | null>(
     route.params?.user || null
   );
- 
+
   const [providerId, setProviderId] = useState<number | null>(null);
- 
+
   const [providerChecked, setProviderChecked] = useState(false);
 
   // Hook executado para carregar dados ou reagir a mudancas de parametros/estado.
@@ -82,7 +86,7 @@ export default function ProfileScreen({ navigation, route }: any) {
     setUser(loggedUser);
 
     try {
-      
+
       const response = await api.get<ProviderDetails>(
         `/providers/user/${loggedUser.id}`
       );
@@ -98,6 +102,14 @@ export default function ProfileScreen({ navigation, route }: any) {
   const handleMyRequests = () => {
     // Abre outra tela do aplicativo, podendo enviar parametros para ela.
     navigation.navigate('MyRequests');
+  };
+  const handleLogout = async () => {
+    await AsyncStorage.removeItem('@user');
+
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Home' }],
+    });
   };
 
   // Funcao assincrona usada para buscar/salvar dados ou executar uma acao do usuario.
@@ -126,7 +138,7 @@ export default function ProfileScreen({ navigation, route }: any) {
 
       const loggedUser: LoggedUser = JSON.parse(storedUser);
 
-      
+
       const response = await api.get<ProviderDetails>(
         `/providers/user/${loggedUser.id}`
       );
@@ -280,6 +292,57 @@ export default function ProfileScreen({ navigation, route }: any) {
             <ChevronRight size={24} color="#999" />
           </TouchableOpacity>
         )}
+        {user?.admin && (
+          <TouchableOpacity
+            style={styles.providerCard}
+            onPress={() => navigation.navigate('AdminDashboard')}
+          >
+            <View style={styles.providerLeft}>
+              <View style={styles.providerIcon}>
+                <Settings size={28} color="#fff" />
+              </View>
+
+              <View>
+                <Text style={styles.providerTitle}>
+                  Painel do Administrador
+                </Text>
+
+                <Text style={styles.providerSubtitle}>
+                  Gerencie usuários, prestadores e pedidos
+                </Text>
+              </View>
+            </View>
+
+            <ChevronRight size={24} color="#999" />
+          </TouchableOpacity>
+        )}
+        <TouchableOpacity
+          style={styles.providerCard}
+          onPress={handleLogout}
+        >
+          <View style={styles.providerLeft}>
+            <View
+              style={[
+                styles.providerIcon,
+                { backgroundColor: '#E53935' },
+              ]}
+            >
+              <LogOut size={28} color="#fff" />
+            </View>
+
+            <View>
+              <Text style={styles.providerTitle}>
+                Sair da conta
+              </Text>
+
+              <Text style={styles.providerSubtitle}>
+                Encerrar sua sessão neste aparelho
+              </Text>
+            </View>
+          </View>
+
+          <ChevronRight size={24} color="#999" />
+        </TouchableOpacity>
       </ScrollView>
     </View>
   );
